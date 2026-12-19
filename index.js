@@ -4,11 +4,12 @@
 // LIMPIEZA/DEDUP de teléfonos por DNI (módulo Limpieza BBDD). Luego crecerá con el
 // cruce cartera↔gestión por DNI+teléfono (avance-cartera, embudos, comparativo).
 // ─────────────────────────────────────────────────────────────────────────────
+require('dotenv').config();
 const express = require('express');
 const compression = require('compression');
 const multer = require('multer');
 const XLSX = require('xlsx');
-const { aplicarSeguridad } = require('./security');
+const { aplicarSeguridad, requireAuth } = require('./security');
 
 const app = express();
 const PORT = process.env.PORT || 4002;
@@ -16,6 +17,7 @@ const PORT = process.env.PORT || 4002;
 app.use(compression());   // gzip: comprime las respuestas JSON (5-10× menos bytes)
 aplicarSeguridad(app);    // trust proxy + helmet + CORS restringido + rate limit
 app.use(express.json({ limit: '25mb' }));
+app.use(requireAuth);     // exige el JWT que emite el login de api-unificada (mismo JWT_SECRET)
 
 // Subida de archivos en memoria (hasta 60 MB por Excel).
 const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 60 * 1024 * 1024 } });
